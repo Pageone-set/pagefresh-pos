@@ -12,7 +12,6 @@ jobs:
 
     env:
       JAVA_TOOL_OPTIONS: -Xmx4g
-      NODE_ENV: production
 
     steps:
       - name: Checkout repository
