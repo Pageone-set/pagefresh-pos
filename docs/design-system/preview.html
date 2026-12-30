@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageFresh v2.1 — Product-First Borderless Bento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #1A73E8;
+      --blue-dark: #1557B0;
+      --blue-soft: #E8F0FE;
+      --green: #34A853;
+      --green-text: #137333;
+      --green-soft: #E6F4EA;
+      --ink: #202124;
+      --ink-2: #5F6368;
+      --ink-muted: #80868B;
+      --white: #FFFFFF;
+      --mist: #F8F9FA;
+      --mist-2: #F1F3F4;
+      --line: #E8EAED;
+      --amber: #F9AB00;
+      --amber-soft: #FEF7E0;
+      --amber-text: #B06000;
+      --red: #D93025;
+      --red-soft: #FCE8E6;
+      --red-text: #C5221F;
+      --r-studio: 24px;
+      --shadow-dock: 0 10px 26px rgba(32, 33, 36, 0.22);
+      --shadow-frame: 0 12px 34px rgba(32, 33, 36, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Top Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .h-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+    .brand-title span { color: var(--blue); }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.05em; text-transform: uppercase; }
+    .ver-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 999px; background: var(--ink); color: #FFF;
+      font-size: 12px; font-weight: 600;
+    }
+    .ver-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+    .tabs { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; }
+    .tab {
+      border: none; background: transparent; cursor: pointer; padding: 12px 16px;
+      font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-2);
+      border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 28px 24px 72px; }
+    .panel { display: none; animation: fade .18s ease; }
+    .panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sec-head { margin-bottom: 20px; }
+    .sec-head h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; }
+    .sec-head p { font-size: 14px; color: var(--ink-2); max-width: 68ch; }
+
+    /* Borderless Studio Tile */
+    .studio { background: var(--mist); border-radius: var(--r-studio); padding: 20px; }
+    .studio-dark { background: var(--ink); color: #FFF; border-radius: var(--r-studio); padding: 20px; }
+    .studio-blue { background: var(--blue); color: #FFF; border-radius: var(--r-studio); padding: 20px; }
+
+    /* Fruit SVG illustrations (crisp minimalist studio cutouts) */
+    .fruit-art { display: flex; align-items: center; justify-content: center; }
+
+    /* TABLET LANDSCAPE KIOSK SPLIT-VIEW */
+    .kiosk {
+      background: var(--white); border: 10px solid var(--ink); border-radius: 30px;
+      box-shadow: var(--shadow-frame); overflow: hidden;
+      display: grid; grid-template-columns: 84px 1fr 296px; min-height: 600px;
+    }
+    @media (max-width: 980px) { .kiosk { grid-template-columns: 1fr; } }
+
+    .rail-zone {
+      padding: 14px 10px; display: flex; align-items: center; justify-content: center;
+      background: var(--white);
+    }
+    .floating-rail {
+      width: 64px; height: 100%; background: var(--ink); border-radius: 24px;
+      padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      box-shadow: var(--shadow-dock);
+    }
+    .rail-btn {
+      width: 44px; height: 44px; border-radius: 15px; border: none; background: transparent;
+      color: #9AA0A6; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .rail-btn.active { background: var(--blue); color: #FFFFFF; }
+    .rail-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .kiosk-center { padding: 26px 28px; display: flex; flex-direction: column; gap: 22px; background: var(--white); }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 640px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cat-tile {
+      background: var(--mist); border-radius: 22px; padding: 18px 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; text-align: center; cursor: pointer; transition: transform .12s;
+    }
+    .cat-tile:hover { transform: translateY(-2px); }
+    .cat-tile.featured { background: var(--blue); color: #FFF; }
+    .cat-tile .cname { font-size: 13px; font-weight: 600; }
+    .promo-chip {
+      font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.22); color: #FFF;
+    }
+    .pop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .pop-item {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 6px; padding: 12px 8px; border-radius: 18px; cursor: pointer; transition: background .12s;
+    }
+    .pop-item:hover { background: var(--mist); }
+    .pop-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .pop-price { font-size: 13px; font-weight: 700; color: var(--blue); }
+
+    /* Right "Pesanan" Rail */
+    .order-rail {
+      background: var(--mist); padding: 26px 20px 22px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .order-list { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; flex: 1; }
+    .order-item {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .order-item:last-child { border-bottom: none; }
+    .stepper { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+    .st-btn {
+      width: 28px; height: 28px; border-radius: 10px; border: none;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .st-minus { background: #FFFFFF; color: var(--ink); }
+    .st-plus { background: var(--green); color: #FFFFFF; }
+    .squircle-pay {
+      width: 100%; height: 68px; border-radius: 24px; border: none;
+      background: var(--blue); color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 700;
+      cursor: pointer; transition: background .12s;
+    }
+    .squircle-pay:hover { background: var(--blue-dark); }
+
+    /* PHONE PORTRAIT SHOWCASE (BREW-inspired) */
+    .phones-row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; margin-top: 32px; }
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .phone-cap { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .phone {
+      width: 312px; height: 646px; background: var(--white);
+      border: 8px solid var(--ink); border-radius: 40px; overflow: hidden;
+      display: flex; flex-direction: column; position: relative; box-shadow: var(--shadow-frame);
+    }
+    .p-status { height: 24px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; }
+    .p-body { flex: 1; overflow-y: auto; padding: 10px 16px 86px; display: flex; flex-direction: column; gap: 16px; }
+    .p-card {
+      background: var(--mist); border-radius: 22px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px; position: relative;
+    }
+    .fresh-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); position: absolute; top: 12px; right: 12px; }
+    .phone-dock {
+      position: absolute; left: 14px; right: 14px; bottom: 12px; height: 54px;
+      background: var(--ink); border-radius: 999px; padding: 0 8px;
+      display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-dock);
+    }
+    .pd-btn {
+      height: 38px; padding: 0 11px; border-radius: 999px; display: flex; align-items: center; gap: 5px;
+      color: #9AA0A6; font-size: 11px; font-weight: 600;
+    }
+    .pd-btn.active { background: var(--blue); color: #FFF; padding: 0 14px; }
+    .pd-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Swatches & Brand */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .swatch { border-radius: 22px; overflow: hidden; background: var(--mist); }
+    .sw-top { height: 96px; padding: 14px; display: flex; align-items: flex-end; font-size: 12px; font-weight: 700; }
+    .sw-bot { padding: 14px; }
+    .logo-stage {
+      background: var(--mist); border-radius: 24px; min-height: 172px; padding: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .weight-pill {
+      padding: 8px 14px; border-radius: 999px; background: var(--mist); color: var(--ink);
+      font-size: 12px; font-weight: 700; cursor: pointer; border: none;
+    }
+    .weight-pill.active { background: var(--blue); color: #FFF; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="h-inner">
+    <div class="brand">
+      <svg viewBox="0 0 128 128" width="38" height="38" aria-hidden="true">
+        <path fill="#202124" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/>
+        <path fill="#1A73E8" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/>
+        <path fill="#1A73E8" opacity="0.22" d="M81 58C91.5 58 101 66.2 101 77.8C101 91.2 90.2 102.5 76 102.5C72.6 102.5 69.5 101.8 67 100.6V86.2C69.2 87.1 71.7 87.6 74.3 87.6C81 87.6 85.8 82.8 85.8 76.4C85.8 70.4 81.4 66.1 75.2 65.5V58Z"/>
+        <path fill="#34A853" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/>
+        <path d="M51 20L63 31" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-title">Page<span>Fresh</span></div>
+        <div class="brand-sub">v2.1 · Product-First Borderless Bento</div>
+      </div>
+    </div>
+    <span class="ver-pill"><i></i>Portrait &amp; Tablet Kiosk Ready</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="wireframes">Wireframe Interaktif</button>
+    <button class="tab" data-tab="colors">Palet Warna</button>
+    <button class="tab" data-tab="brand">Logo Tipografi Buah</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: WIREFRAMES -->
+  <section id="tab-wireframes" class="panel active">
+    <div class="sec-head">
+      <h2>Tablet Landscape — Kiosk Split-View (Clean &amp; Product-First)</h2>
+      <p>Kanvas putih murni <code>#FFFFFF</code> dengan ubin studio borderless <code>#F8F9FA</code>. Klik buah di bagian <strong>Populer</strong> atau tombol <strong>+ / −</strong> di panel kanan <strong>Pesanan</strong> untuk simulasi keranjang.</p>
+    </div>
+
+    <div class="kiosk">
+      <div class="rail-zone">
+        <div class="floating-rail">
+          <div style="width:40px; height:40px; border-radius:14px; background:#FFF; display:flex; align-items:center; justify-content:center; margin-bottom:8px;">
+            <svg viewBox="0 0 128 128" width="28" height="28"><path fill="#202124" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#1A73E8" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#34A853" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/></svg>
+          </div>
+          <button class="rail-btn active" type="button" title="Kasir"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg></button>
+          <button class="rail-btn" type="button" title="Produk"><svg viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg></button>
+          <button class="rail-btn" type="button" title="Riwayat"><svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg></button>
+          <button class="rail-btn" type="button" title="Laporan"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></button>
+        </div>
+      </div>
+
+      <div class="kiosk-center">
+        <div>
+          <div style="font-size:28px; font-weight:700; letter-spacing:-0.03em; line-height:1.12;">Toko Buah Segar<br/><span style="font-weight:400; color:var(--ink-2);">Pilih buah hari ini</span></div>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-tile featured">
+            <svg width="46" height="46" viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" fill="#FFFFFF" opacity="0.92"/><path d="M32 18C32 12 38 9 43 9C43 15 38 19 32 19Z" fill="#34A853"/></svg>
+            <div class="cname">Buah Terlaris</div>
+            <span class="promo-chip">Diskon 10%</span>
+          </div>
+          <div class="cat-tile">
+            <svg width="46" height="46" viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="16" ry="18" fill="#F9AB00"/><path d="M32 18C35 12 42 11 45 14C41 19 36 20 32 18Z" fill="#34A853"/></svg>
+            <div class="cname">Buah Lokal</div>
+          </div>
+          <div class="cat-tile">
+            <svg width="46" height="46" viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" fill="#D93025"/><path d="M32 18C31 12 36 10 40 12C39 17 35 19 32 18Z" fill="#34A853"/></svg>
+            <div class="cname">Buah Impor</div>
+          </div>
+          <div class="cat-tile">
+            <svg width="46" height="46" viewBox="0 0 64 64"><path d="M14 38C14 48 22 54 32 54C42 54 50 48 50 38Z" fill="#34A853"/><path d="M18 38C18 45 24 50 32 50C40 50 46 45 46 38Z" fill="#EA4335"/></svg>
+            <div class="cname">Buah Potong</div>
+          </div>
+          <div class="cat-tile">
+            <svg width="46" height="46" viewBox="0 0 64 64"><circle cx="24" cy="34" r="9" fill="#1A73E8"/><circle cx="39" cy="34" r="9" fill="#1A73E8"/><circle cx="31" cy="45" r="9" fill="#1557B0"/><path d="M31 24C34 15 41 14 44 16" stroke="#34A853" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+            <div class="cname">Anggur &amp; Berry</div>
+          </div>
+          <div class="cat-tile">
+            <svg width="46" height="46" viewBox="0 0 64 64"><rect x="16" y="24" width="32" height="26" rx="6" fill="#202124"/><rect x="22" y="18" width="20" height="8" rx="4" fill="#34A853"/></svg>
+            <div class="cname">Parsel Buah</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:20px; font-weight:700; letter-spacing:-0.02em; margin-bottom:10px;">Populer</div>
+          <div class="pop-grid" id="kiosk-pop">
+            <div class="pop-item" data-id="mangga" data-name="Mangga Harum" data-price="28000">
+              <svg width="52" height="52" viewBox="0 0 64 64"><ellipse cx="32" cy="35" rx="16" ry="19" fill="#F9AB00"/><path d="M32 16C36 10 42 10 44 13C40 18 36 18 32 16Z" fill="#34A853"/></svg>
+              <div class="pop-name">Mangga Harum</div>
+              <div class="pop-price tabular">Rp 28.000/kg</div>
+            </div>
+            <div class="pop-item" data-id="apel" data-name="Apel Fuji" data-price="42000">
+              <svg width="52" height="52" viewBox="0 0 64 64"><circle cx="32" cy="36" r="17" fill="#D93025"/><path d="M32 19C32 12 38 10 42 12C40 17 36 19 32 19Z" fill="#34A853"/></svg>
+              <div class="pop-name">Apel Fuji RRC</div>
+              <div class="pop-price tabular">Rp 42.000/kg</div>
+            </div>
+            <div class="pop-item" data-id="semangka" data-name="Semangka Merah" data-price="14000">
+              <svg width="52" height="52" viewBox="0 0 64 64"><path d="M12 34C12 46 21 54 32 54C43 54 52 46 52 34Z" fill="#34A853"/><path d="M16 34C16 43 23 50 32 50C41 50 48 43 48 34Z" fill="#D93025"/></svg>
+              <div class="pop-name">Semangka Merah</div>
+              <div class="pop-price tabular">Rp 14.000/kg</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="order-rail">
+        <div>
+          <div style="font-size:20px; font-weight:700; letter-spacing:-0.02em;">Pesanan</div>
+          <div style="font-size:12px; color:var(--ink-2); margin-bottom:18px;">Kasir Utama · Tunai</div>
+          <div class="order-list" id="order-list"></div>
+        </div>
+        <div>
+          <div style="text-align:center; margin-bottom:14px;">
+            <div style="font-size:12px; color:var(--ink-2);">Total</div>
+            <div class="tabular" id="order-total" style="font-size:28px; font-weight:700; letter-spacing:-0.03em;">Rp 70.000</div>
+          </div>
+          <button class="squircle-pay" type="button">Bayar</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- PHONE PORTRAIT SHOWCASE (BREW-inspired) -->
+    <div class="sec-head" style="margin-top:46px;">
+      <h2>HP Portrait — Product-Hero Minimalis (3 Layar Inti)</h2>
+      <p>Kanvas putih murni, ubin studio borderless <code>#F8F9FA</code>, layar timbang visual lapang, dan layar struk siap cetak yang bersih.</p>
+    </div>
+
+    <div class="phones-row">
+      <!-- Phone 1: Katalog -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="p-status"><span>14:25</span><span>Offline</span></div>
+          <div class="p-body">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <svg viewBox="0 0 128 128" width="26" height="26"><path fill="#202124" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#1A73E8" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#34A853" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/></svg>
+                <strong style="font-size:15px;">Page<span style="color:var(--blue);">Fresh</span></strong>
+              </div>
+              <span style="font-size:11px; font-weight:600; color:var(--green-text); background:var(--green-soft); padding:4px 9px; border-radius:999px;">Backup 12:30</span>
+            </div>
+            <div>
+              <div style="font-size:14px; font-weight:700;">Buah Segar Hari Ini</div>
+              <div style="font-size:11px; color:var(--ink-2);">Siap timbang &amp; langsung bayar</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="p-card" style="min-height:164px; justify-content:space-between;">
+                <span class="fresh-dot"></span>
+                <div class="fruit-art" style="height:82px;"><svg width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="35" rx="18" ry="20" fill="#F9AB00"/><path d="M32 15C36 9 43 9 46 13C41 18 36 18 32 15Z" fill="#34A853"/></svg></div>
+                <div><div style="font-size:13px; font-weight:700;">Mangga Harum</div><div class="tabular" style="font-size:12px; color:var(--blue); font-weight:700;">Rp 28.000/kg</div></div>
+              </div>
+              <div class="p-card" style="min-height:164px; justify-content:space-between;">
+                <span class="fresh-dot"></span>
+                <div class="fruit-art" style="height:82px;"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="36" r="19" fill="#D93025"/><path d="M32 17C32 10 38 8 42 11C40 16 36 18 32 17Z" fill="#34A853"/></svg></div>
+                <div><div style="font-size:13px; font-weight:700;">Apel Fuji RRC</div><div class="tabular" style="font-size:12px; color:var(--blue); font-weight:700;">Rp 42.000/kg</div></div>
+              </div>
+            </div>
+            <div style="font-size:14px; font-weight:700;">Semua Buah</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="p-card"><div class="fruit-art" style="height:64px;"><svg width="50" height="50" viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" fill="#1A73E8"/></svg></div><div style="font-size:12px; font-weight:600;">Anggur Hitam</div><div class="tabular" style="font-size:12px; color:var(--ink-2); font-weight:600;">Rp 68.000/kg</div></div>
+              <div class="p-card"><div class="fruit-art" style="height:64px;"><svg width="50" height="50" viewBox="0 0 64 64"><path d="M12 34C12 46 21 54 32 54C43 54 52 46 52 34Z" fill="#34A853"/><path d="M16 34C16 43 23 50 32 50C41 50 48 43 48 34Z" fill="#D93025"/></svg></div><div style="font-size:12px; font-weight:600;">Semangka</div><div class="tabular" style="font-size:12px; color:var(--ink-2); font-weight:600;">Rp 14.000/kg</div></div>
+            </div>
+          </div>
+          <div class="phone-dock">
+            <div class="pd-btn active"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>Kasir</div>
+            <div class="pd-btn"><svg viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg></div>
+            <div class="pd-btn"><svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg></div>
+            <div class="pd-btn"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+          </div>
+        </div>
+        <div class="phone-cap">1. Katalog Buah Minimalis</div>
+      </div>
+
+      <!-- Phone 2: Atur Berat Visual -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="p-status"><span>14:26</span><span>Offline</span></div>
+          <div class="p-body" style="justify-content:space-between; padding-bottom:24px;">
+            <div style="text-align:center;">
+              <div style="font-size:18px; font-weight:700;">Atur Berat Mangga</div>
+              <div style="font-size:12px; color:var(--ink-2);">Rp 28.000 / kg</div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:18px;">
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;" id="weight-pills">
+                <button class="weight-pill" data-w="0.25" type="button">0,25 kg</button>
+                <button class="weight-pill" data-w="0.5" type="button">0,5 kg</button>
+                <button class="weight-pill active" data-w="1" type="button">1 kg</button>
+                <button class="weight-pill" data-w="1.25" type="button">1,25 kg</button>
+                <button class="weight-pill" data-w="2" type="button">2 kg</button>
+              </div>
+              <div class="studio" style="width:190px; height:190px; border-radius:999px; display:flex; align-items:center; justify-content:center;">
+                <svg width="118" height="118" viewBox="0 0 64 64"><ellipse cx="32" cy="35" rx="19" ry="21" fill="#F9AB00"/><path d="M32 14C37 8 44 8 47 12C42 18 37 18 32 14Z" fill="#34A853"/></svg>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <span class="weight-pill active" style="background:var(--ink); font-size:11px;">kg</span>
+                <span class="weight-pill" style="font-size:11px;">ons</span>
+                <span class="weight-pill" style="font-size:11px;">pcs</span>
+                <span class="weight-pill" style="font-size:11px;">dus</span>
+              </div>
+            </div>
+            <button style="height:52px; width:100%; border-radius:18px; border:none; background:var(--blue); color:#FFF; font:inherit; font-size:15px; font-weight:700; cursor:pointer;" class="tabular" id="weight-cta">Tambah · Rp 28.000</button>
+          </div>
+        </div>
+        <div class="phone-cap">2. Atur Berat &amp; Satuan Visual</div>
+      </div>
+
+      <!-- Phone 3: Struk Siap -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="p-status"><span>14:28</span><span>BT Ready</span></div>
+          <div class="p-body" style="justify-content:space-between; padding-bottom:24px; text-align:center;">
+            <div>
+              <div style="font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:10px;">← Kembali ke Kasir</div>
+              <div style="font-size:21px; font-weight:700; letter-spacing:-0.02em; color:var(--ink);">TRANSAKSI <span style="color:var(--green);">SELESAI</span></div>
+            </div>
+            <div class="studio" style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:1.55; padding:18px;">
+              <div style="text-align:center; margin-bottom:8px;">
+                <svg viewBox="0 0 128 128" width="24" height="24"><path fill="#000" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#000" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#000" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/></svg>
+                <div style="font-weight:700;">TOKO BUAH SEGAR JAYA</div>
+                <div style="color:var(--ink-2);">#PF-261230-014 · 58mm</div>
+              </div>
+              <div style="border-top:1px dashed #9AA0A6; margin:8px 0;"></div>
+              <div style="display:flex; justify-content:space-between;"><span>Mangga 1,25kg</span><span>35.000</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Apel Fuji 1kg</span><span>42.000</span></div>
+              <div style="border-top:1px dashed #9AA0A6; margin:8px 0;"></div>
+              <div style="display:flex; justify-content:space-between; font-weight:700; font-size:11px;"><span>TOTAL</span><span>Rp 77.000</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Tunai</span><span>Rp 100.000</span></div>
+              <div style="display:flex; justify-content:space-between;"><span>Kembali</span><span>Rp 23.000</span></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button style="height:52px; width:100%; border-radius:18px; border:none; background:var(--blue); color:#FFF; font:inherit; font-size:14px; font-weight:700;">CETAK STRUK · Rp 77.000</button>
+              <div style="font-size:12px; font-weight:600; color:var(--ink-2);">Bagikan WA · Backup GDrive →</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">3. Struk Siap &amp; Aksi Cepat</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: COLORS -->
+  <section id="tab-colors" class="panel">
+    <div class="sec-head">
+      <h2>Palet Warna — Professional Harmony</h2>
+      <p>Kanvas putih murni <code>#FFFFFF</code>, ubin studio borderless <code>#F8F9FA</code>, biru utama <code>#1A73E8</code>, hijau buah segar <code>#34A853</code>, dan charcoal <code>#202124</code>.</p>
+    </div>
+    <div class="grid-4">
+      <div class="swatch"><div class="sw-top" style="background:#FFFFFF; color:#202124; border-bottom:1px solid #E8EAED;">Canvas</div><div class="sw-bot"><strong>Pure White</strong><div class="mono">#FFFFFF</div></div></div>
+      <div class="swatch"><div class="sw-top" style="background:#F8F9FA; color:#202124; border-bottom:1px solid #E8EAED;">Borderless Tile</div><div class="sw-bot"><strong>Soft Mist</strong><div class="mono">#F8F9FA</div></div></div>
+      <div class="swatch"><div class="sw-top" style="background:#1A73E8; color:#FFFFFF;">4.54:1 AA</div><div class="sw-bot"><strong>Primary Blue</strong><div class="mono">#1A73E8</div></div></div>
+      <div class="swatch"><div class="sw-top" style="background:#34A853; color:#FFFFFF;">Fresh Accent</div><div class="sw-bot"><strong>Orchard Green</strong><div class="mono">#34A853</div></div></div>
+      <div class="swatch"><div class="sw-top" style="background:#202124; color:#FFFFFF;">16.10:1 AAA</div><div class="sw-bot"><strong>Rich Charcoal</strong><div class="mono">#202124</div></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BRAND -->
+  <section id="tab-brand" class="panel">
+    <div class="sec-head">
+      <h2>Logo Tipografi Membentuk Buah (<code>pf</code>)</h2>
+      <p>Huruf kecil <strong>p</strong> (<code>#202124</code>) dan <strong>f</strong> (<code>#1A73E8</code>) bertautan membentuk buah segar dengan daun hijau (<code>#34A853</code>).</p>
+    </div>
+    <div class="grid-3">
+      <div class="logo-stage">
+        <svg viewBox="0 0 128 128" width="96" height="96"><path fill="#202124" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#1A73E8" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#1A73E8" opacity="0.22" d="M81 58C91.5 58 101 66.2 101 77.8C101 91.2 90.2 102.5 76 102.5C72.6 102.5 69.5 101.8 67 100.6V86.2C69.2 87.1 71.7 87.6 74.3 87.6C81 87.6 85.8 82.8 85.8 76.4C85.8 70.4 81.4 66.1 75.2 65.5V58Z"/><path fill="#34A853" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/><path d="M51 20L63 31" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <strong>Mark Utama (<code>pf</code>)</strong>
+      </div>
+      <div class="logo-stage">
+        <svg viewBox="0 0 400 96" width="100%" style="max-width:300px;"><g transform="translate(8, 4) scale(0.68)"><path fill="#202124" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#1A73E8" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#34A853" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/></g><text x="102" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.03em"><tspan fill="#202124">Page</tspan><tspan fill="#1A73E8">Fresh</tspan></text><circle cx="300" cy="49" r="4.5" fill="#34A853"/><text x="103" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.09em" fill="#5F6368">POS TOKO BUAH OFFLINE</text></svg>
+        <strong>Horizontal Lockup</strong>
+      </div>
+      <div class="logo-stage">
+        <svg viewBox="0 0 128 128" width="90" height="90"><path fill="#000" d="M30 48C30 43.58 33.58 40 38 40C42.42 40 46 43.58 46 48V49.2C50.2 46.2 55.2 44.5 60.5 44.5C61.7 44.5 62.8 44.6 64 44.7V60.2C62.8 59.9 61.5 59.7 60.1 59.7C52.1 59.7 46 65.8 46 73.6C46 81.4 52.1 87.5 60.1 87.5C61.5 87.5 62.8 87.3 64 87V102.2C62.8 102.4 61.7 102.5 60.5 102.5C54.9 102.5 49.8 100.6 46 97.4V110C46 114.42 42.42 118 38 118C33.58 118 30 114.42 30 110Z"/><path fill="#000" d="M67 45C67 29.8 77.2 19.5 92.2 19.5C96.6 19.5 100 22.8 100 27.1C100 31.4 96.6 34.7 92.2 34.7C86.2 34.7 83 38.6 83 45V49H94.5C98.9 49 102.5 52.6 102.5 57C102.5 61.4 98.9 65 94.5 65H83V74C83 84.5 76.2 94.5 67 99.6Z"/><path fill="#000" d="M47 16C58.8 16 66.5 23.2 67 34.8C55.2 34.8 47.4 27.6 47 16Z"/><path d="M51 20L63 31" stroke="#FFF" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <strong>Monokrom Thermal</strong>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Tablet Kiosk interactive Order Rail
+  const fmtRp = n => 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const order = new Map([
+    ['mangga', { name: 'Mangga Harum', price: 28000, qty: 1, color: '#F9AB00' }],
+    ['apel', { name: 'Apel Fuji', price: 42000, qty: 1, color: '#D93025' }]
+  ]);
+  function renderOrder() {
+    const list = document.getElementById('order-list');
+    list.innerHTML = '';
+    let total = 0;
+    order.forEach((item, id) => {
+      total += item.price * item.qty;
+      const el = document.createElement('div');
+      el.className = 'order-item';
+      el.innerHTML = `
+        <svg width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="36" r="18" fill="${item.color}"/><path d="M32 18C32 12 38 10 42 12C40 17 36 19 32 18Z" fill="#34A853"/></svg>
+        <div style="font-size:13px; font-weight:600;">${item.name}</div>
+        <div class="tabular" style="font-size:12px; color:#5F6368;">${fmtRp(item.price)}/kg</div>
+        <div class="stepper">
+          <button class="st-btn st-minus" data-id="${id}" type="button">−</button>
+          <strong class="tabular" style="font-size:12px;">${item.qty} kg</strong>
+          <button class="st-btn st-plus" data-id="${id}" type="button">+</button>
+        </div>`;
+      list.appendChild(el);
+    });
+    document.getElementById('order-total').textContent = fmtRp(total);
+    list.querySelectorAll('.st-minus').forEach(b => b.onclick = () => {
+      const it = order.get(b.dataset.id);
+      if (it.qty <= 1) order.delete(b.dataset.id); else it.qty -= 1;
+      renderOrder();
+    });
+    list.querySelectorAll('.st-plus').forEach(b => b.onclick = () => {
+      order.get(b.dataset.id).qty += 1;
+      renderOrder();
+    });
+  }
+  renderOrder();
+
+  document.querySelectorAll('#kiosk-pop .pop-item').forEach(card => {
+    card.addEventListener('click', () => {
+      const { id, name, price } = card.dataset;
+      if (order.has(id)) order.get(id).qty += 1;
+      else order.set(id, { name, price: Number(price), qty: 1, color: id === 'semangka' ? '#34A853' : id === 'apel' ? '#D93025' : '#F9AB00' });
+      renderOrder();
+    });
+  });
+
+  // Weight pills interactive
+  document.querySelectorAll('#weight-pills .weight-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#weight-pills .weight-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const w = Number(btn.dataset.w);
+      document.getElementById('weight-cta').textContent = `Tambah · ${fmtRp(w * 28000)}`;
+    });
+  });
+</script>
+</body>
+</html>

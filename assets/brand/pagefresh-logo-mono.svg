@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title>PageFresh Monochrome Typographic Fruit Logo (Thermal Print)</title>
+  <!-- Pure black high-contrast 'pf' fruit silhouette for 58mm / 80mm thermal printers -->
+  <path fill="#000000" d="
+    M30 48 C30 43.58 33.58 40 38 40 C42.42 40 46 43.58 46 48 V49.2
+    C50.2 46.2 55.2 44.5 60.5 44.5 C61.7 44.5 62.8 44.6 64 44.7 V60.2
+    C62.8 59.9 61.5 59.7 60.1 59.7 C52.1 59.7 46 65.8 46 73.6
+    C46 81.4 52.1 87.5 60.1 87.5 C61.5 87.5 62.8 87.3 64 87 V102.2
+    C62.8 102.4 61.7 102.5 60.5 102.5 C54.9 102.5 49.8 100.6 46 97.4 V110
+    C46 114.42 42.42 118 38 118 C33.58 118 30 114.42 30 110 Z
+  "/>
+  <path fill="#000000" d="
+    M67 45 C67 29.8 77.2 19.5 92.2 19.5 C96.6 19.5 100 22.8 100 27.1
+    C100 31.4 96.6 34.7 92.2 34.7 C86.2 34.7 83 38.6 83 45 V49 H94.5
+    C98.9 49 102.5 52.6 102.5 57 C102.5 61.4 98.9 65 94.5 65 H83 V74
+    C83 84.5 76.2 94.5 67 99.6 Z
+  "/>
+  <path fill="#000000" d="M47 16 C58.8 16 66.5 23.2 67 34.8 C55.2 34.8 47.4 27.6 47 16 Z"/>
+  <path d="M51 20L63 31" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

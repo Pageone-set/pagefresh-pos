@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "PageFresh",
+    "slug": "pagefresh",
+    "scheme": "com.pagefresh.pos",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/brand/pagefresh-app-icon.png",
+    "splash": {
+      "image": "./assets/brand/pagefresh-app-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "android": {
+      "package": "com.pagefresh.pos",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/pagefresh-adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PageFresh membutuhkan akses galeri untuk foto produk buah dan QRIS toko.",
+          "cameraPermission": "PageFresh membutuhkan akses kamera untuk memotret produk buah."
+        }
+      ],
+      "./plugins/withThermalPrinter",
+      "./plugins/withReleaseSigning"
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# React Native / Android / iOS build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+*.ipa
+
+# Keystores & signing secrets (NEVER commit!)
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+*.mobileprovision
+signing.properties
+key.properties
+
+# Environment & credentials (NEVER commit!)
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+client_secret*.json
+
+# Local caches & logs
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.metro-health-check*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Backups / temp files
+*.zip
+*.db
+*.sqlite
+*.sqlite3
+tmp/
