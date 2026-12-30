@@ -1,4 +1,4 @@
-const { withAppBuildGradle } = require('@expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties, withProjectBuildGradle } = require('@expo/config-plugins');
 
 const RELEASE_SIGNING_BLOCK = `
         release {
@@ -16,6 +16,39 @@ const RELEASE_SIGNING_BLOCK = `
         }`;
 
 module.exports = function withReleaseSigning(config) {
+  config = withGradleProperties(config, (cfg) => {
+    const props = cfg.modResults;
+    const existing = props.find((p) => p.type === 'property' && p.key === 'android.kotlinVersion');
+    if (existing) {
+      existing.value = '1.9.25';
+    } else {
+      props.push({ type: 'property', key: 'android.kotlinVersion', value: '1.9.25' });
+    }
+    return cfg;
+  });
+
+  config = withProjectBuildGradle(config, (cfg) => {
+    let contents = cfg.modResults.contents;
+    if (contents.includes("kotlinVersion = findProperty('android.kotlinVersion')")) {
+      contents = contents.replace(
+        /kotlinVersion\s*=\s*findProperty\('android\.kotlinVersion'\)\s*\?:\s*'[^']*'/,
+        "kotlinVersion = findProperty('android.kotlinVersion') ?: '1.9.25'"
+      );
+    } else if (!contents.includes('kotlinVersion = "1.9.25"')) {
+      contents = contents.replace(
+        /(ext\s*\{)/,
+        '$1\n        kotlinVersion = findProperty(\'android.kotlinVersion\') ?: \'1.9.25\''
+      );
+    }
+    // Also ensure kotlin-gradle-plugin uses 1.9.25
+    contents = contents.replace(
+      /org\.jetbrains\.kotlin:kotlin-gradle-plugin(:\$?\{?kotlinVersion\}?|:[^'")\s]*)?/g,
+      "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25"
+    );
+    cfg.modResults.contents = contents;
+    return cfg;
+  });
+
   return withAppBuildGradle(config, (cfg) => {
     let contents = cfg.modResults.contents;
     if (!contents.includes('PAGEFRESH_STORE_FILE')) {
