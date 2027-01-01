@@ -18,7 +18,7 @@ import {
   TransactionStatus,
   UnitType,
 } from '../types/models';
-import { calcCartItemTotal, calcShiftCashVariance, generateInvoiceNo, periodStartIso } from '../utils/format';
+import { calcCartItemTotal, calcShiftCashVariance, generateInvoiceNo, nextInvoiceNo, periodStartIso, toProductQty, unitFactor } from '../utils/format';
 
 const DB_NAME = 'pagefresh_pos.db';
 
@@ -571,17 +571,16 @@ export async function createTransaction(params: {
   const db = await getDb();
   const now = new Date();
   const nowIso = now.toISOString();
-  const todayStart = periodStartIso('today', now);
 
-  const countRow = await db.getFirstAsync<{ cnt: number }>(
-    'SELECT COUNT(*) as cnt FROM transactions WHERE created_at >= ?',
-    [todayStart]
+  const invoiceRows = await db.getAllAsync<{ invoice_no: string }>(
+    'SELECT invoice_no FROM transactions WHERE invoice_no LIKE ?',
+    [`${generateInvoiceNo(0, now).slice(0, -3)}%`]
   );
-  const invoiceNo = generateInvoiceNo((countRow?.cnt ?? 0) + 1, now);
+  const invoiceNo = nextInvoiceNo(invoiceRows.map((r) => r.invoice_no), now);
 
   const subtotal = params.items.reduce((s, it) => s + calcCartItemTotal(it), 0);
   const totalAmount = Math.max(0, subtotal - Math.round(params.discountAmount) + Math.round(params.roundingAmount));
-  const costTotal = Math.round(params.items.reduce((s, it) => s + it.qty * it.product.costPrice, 0));
+  const costTotal = Math.round(params.items.reduce((s, it) => s + toProductQty(it.qty, it.unit, it.product.unit) * it.product.costPrice, 0));
   const paidAmount = params.status === 'kasbon' ? 0 : Math.round(params.paidAmount);
   const changeAmount = params.paymentMethod === 'tunai' && params.status === 'paid'
     ? Math.max(0, paidAmount - totalAmount)
@@ -605,24 +604,25 @@ export async function createTransaction(params: {
 
     for (const item of params.items) {
       const lineTotal = calcCartItemTotal(item);
+      const stockQty = toProductQty(item.qty, item.unit, item.product.unit);
       await db.runAsync(
         `INSERT INTO transaction_items
          (transaction_id, product_id, product_name, unit, qty, unit_price, cost_price, discount_amount, line_total, note)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           txId, item.product.id, item.product.name, item.unit, item.qty,
-          Math.round(item.unitPrice), Math.round(item.product.costPrice),
+          Math.round(item.unitPrice), Math.round(item.product.costPrice * unitFactor(item.unit, item.product.unit)),
           Math.round(item.discountAmount), lineTotal, item.note.trim(),
         ]
       );
       if (params.status !== 'hold') {
         await db.runAsync(
           'UPDATE products SET stock = MAX(0, stock - ?), updated_at = ? WHERE id = ?',
-          [item.qty, nowIso, item.product.id]
+          [stockQty, nowIso, item.product.id]
         );
         await db.runAsync(
           'INSERT INTO stock_movements (product_id, type, qty_delta, cost_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-          [item.product.id, 'sale', -item.qty, Math.round(item.qty * item.product.costPrice), invoiceNo, nowIso]
+          [item.product.id, 'sale', -stockQty, Math.round(stockQty * item.product.costPrice), invoiceNo, nowIso]
         );
       }
     }
@@ -664,11 +664,16 @@ export async function voidTransaction(txId: number): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.runAsync("UPDATE transactions SET status = 'void' WHERE id = ?", [txId]);
     if (tx.status !== 'hold') {
-      for (const item of tx.items) {
-        await db.runAsync('UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?', [item.qty, now, item.productId]);
+      // Return what the sale actually took from stock, whatever unit it was sold in.
+      const taken = await db.getAllAsync<{ product_id: number; qty: number }>(
+        "SELECT product_id, -SUM(qty_delta) as qty FROM stock_movements WHERE type = 'sale' AND note = ? GROUP BY product_id",
+        [tx.invoiceNo]
+      );
+      for (const item of taken) {
+        await db.runAsync('UPDATE products SET stock = stock + ?, updated_at = ? WHERE id = ?', [item.qty, now, item.product_id]);
         await db.runAsync(
           'INSERT INTO stock_movements (product_id, type, qty_delta, cost_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-          [item.productId, 'void_restore', item.qty, 0, `Void ${tx.invoiceNo}`, now]
+          [item.product_id, 'void_restore', item.qty, 0, `Void ${tx.invoiceNo}`, now]
         );
       }
     }

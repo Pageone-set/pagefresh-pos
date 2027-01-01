@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import {
   calcRounding,
   calcShiftCashVariance,
+  cashSuggestions,
   formatRp,
   formatWeight,
+  nextInvoiceNo,
   parseDecimalInput,
   resolveUnitPrice,
+  toProductQty,
 } from '../format';
 import { buildReceiptText, buildShiftSummaryText, encodeEscPosText } from '../escpos';
 import { AppSettings, Product, ShiftSummary, Transaction } from '../../types/models';
@@ -91,6 +94,11 @@ describe('PageFresh POS formatting & calculations', () => {
     assert.equal(formatWeight(1.25, 'kg'), '1,25 kg');
     assert.equal(formatWeight(2, 'kg'), '2 kg');
     assert.equal(formatWeight(3, 'dus'), '3 dus');
+    assert.equal(formatWeight(10, 'dus'), '10 dus');
+    assert.equal(formatWeight(20, 'kg'), '20 kg');
+    assert.equal(formatWeight(1.235, 'kg'), '1,235 kg');
+    assert.deepEqual(cashSuggestions(78000), [80000, 100000]);
+    assert.deepEqual(cashSuggestions(20000), [25000, 30000, 40000]);
     assert.equal(parseDecimalInput('1,25'), 1.25);
   });
 
@@ -99,6 +107,25 @@ describe('PageFresh POS formatting & calculations', () => {
     assert.deepEqual(resolveUnitPrice(sampleProduct, 5), { unitPrice: 24000, isWholesale: true });
     assert.deepEqual(calcRounding(18750, true, 500), { roundedTotal: 19000, roundingDelta: 250 });
     assert.deepEqual(calcRounding(18750, false, 500), { roundedTotal: 18750, roundingDelta: 0 });
+  });
+
+  it('converts kg prices, wholesale minimum and stock when selling in ons', () => {
+    assert.deepEqual(resolveUnitPrice(sampleProduct, 1, false, 'ons'), { unitPrice: 2800, isWholesale: false });
+    assert.deepEqual(resolveUnitPrice(sampleProduct, 49, false, 'ons'), { unitPrice: 2800, isWholesale: false });
+    assert.deepEqual(resolveUnitPrice(sampleProduct, 50, false, 'ons'), { unitPrice: 2400, isWholesale: true });
+    assert.deepEqual(resolveUnitPrice({ ...sampleProduct, unit: 'ons', priceRetail: 2800, priceWholesale: 0 }, 1, false, 'kg'), {
+      unitPrice: 28000,
+      isWholesale: false,
+    });
+    assert.equal(toProductQty(3, 'ons', 'kg'), 0.3);
+    assert.equal(toProductQty(3, 'pcs', 'pcs'), 3);
+  });
+
+  it('never reuses an invoice number after a held note is removed', () => {
+    const now = new Date(2027, 0, 2, 10);
+    assert.equal(nextInvoiceNo([], now), 'PF-270102-001');
+    assert.equal(nextInvoiceNo(['PF-270102-001', 'PF-270102-003'], now), 'PF-270102-004');
+    assert.equal(nextInvoiceNo(['PF-270102-999', 'PF-270102-1000', 'PF-270101-2000'], now), 'PF-270102-1001');
   });
 
   it('calculates shift expected cash and variance accurately', () => {
